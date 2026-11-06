@@ -30,6 +30,20 @@ const trainers = [
     ],
     bio: "Over 15 years of leadership in the fitness and wellness industry. Dedicated to making fitness accessible and inclusive through innovative programming. Her leadership philosophy focuses on empowerment and community building. She believes that fitness is about creating lasting positive change through personalized care and a supportive environment.",
   },
+  //#################
+  {
+    name: "Fatima",
+    role: "Administration",
+    image: "/fatima.png",
+    specialties: [
+      "Office Administration",
+      "Human Resources Coordination",
+      "Team & Staff Management",
+      "Operational Support",
+      "Organizational Coordination",
+    ],
+    bio: "Fatima brings valuable experience in office administration, HR coordination, team supervision, and operational management. Having previously worked with the San Francisco Conservation Corps, she brings strong organizational and people-management skills to Prime Fitness Plus, helping ensure smooth daily operations and a welcoming experience for staff and clients.",
+  },
   {
     name: "Demetrius Brown",
     role: "Trainer & Nutritional Advocate",
@@ -41,17 +55,6 @@ const trainers = [
     ],
     bio: "Demetrius is a former collegiate football player at Huntingdon College in Montgomery, Alabama, where he earned a Bachelor's degree in Sports Management. He has over a year of experience working in employment services and fitness training for individuals with disabilities. Demetrius is also an advocate for health and wellness products and is currently working toward his Nutritionist Certification through ISSA, further expanding his ability to support healthy, active lifestyles.",
   },
-  // {
-  //   name: "Tucker Baird",
-  //   role: "Trainer & Rehabilitation Specialist",
-  //   image: "/tucker.png",
-  //   specialties: [
-  //     "Adaptive Performance",
-  //     "Clinical Rehabilitation",
-  //     "Strength & Conditioning",
-  //   ],
-  //   bio: "Tucker Baird is an NASM Certified Personal Trainer currently studying kinesiology with a specialty in clinical rehabilitation. My background in collegiate baseball, bodybuilding, and powerlifting gives me a strong foundation in strength and performance, but my true passion is helping people of all abilities feel confident and capable in their bodies. I value integrity, hard work, and creating a training environment where every client feels supported and respected.",
-  // },
   {
     name: "Arshdeep Singh",
     role: "Adaptive Performance Specialist",
