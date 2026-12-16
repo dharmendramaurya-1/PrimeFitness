@@ -3,11 +3,15 @@
 import {
   CORE_VALUES,
   Core,
+  DEFAULT_RECAP,
   EMPTY_GALLERY_ITEM,
   EMPTY_TIER,
   EventDetail,
   EventFormData,
+  EventRecap,
   Faq,
+  GALLERY_CATEGORIES,
+  GalleryCategory,
   GalleryItem,
   GalleryMediaType,
   GalleryVideoSource,
@@ -45,6 +49,10 @@ export function EventForm({ initialData, mode }: Props) {
   const [galleryUploading, setGalleryUploading] = useState<
     Record<number, boolean>
   >({});
+  const [recapUploading, setRecapUploading] = useState<{
+    hero?: boolean;
+    story?: boolean;
+  }>({});
 
   const [tagsInput, setTagsInput] = useState(
     (initialData?.tags || []).join(", "),
@@ -57,6 +65,9 @@ export function EventForm({ initialData, mode }: Props) {
     title: initialData?.title || "",
     slug: initialData?.slug || "",
     subtitle: initialData?.subtitle || "",
+    recap: initialData?.recap
+      ? { ...DEFAULT_RECAP, ...initialData.recap }
+      : { ...DEFAULT_RECAP },
     eventDetails: initialData?.eventDetails || {
       date: "",
       time: "",
@@ -97,6 +108,34 @@ export function EventForm({ initialData, mode }: Props) {
       ...prev,
       eventDetails: { ...prev.eventDetails, [key]: value },
     }));
+
+  const setRecapField = <K extends keyof EventRecap>(
+    key: K,
+    value: EventRecap[K],
+  ) =>
+    setForm((prev) => ({
+      ...prev,
+      recap: { ...prev.recap, [key]: value },
+    }));
+
+  const handleRecapImageUpload = async (
+    target: "hero" | "story",
+    file: File,
+  ) => {
+    setRecapUploading((prev) => ({ ...prev, [target]: true }));
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data?.url) throw new Error("Upload failed");
+      setRecapField(target === "hero" ? "heroImage" : "storyImage", data.url);
+    } catch {
+      alert("Recap image upload failed. Please try again.");
+    } finally {
+      setRecapUploading((prev) => ({ ...prev, [target]: false }));
+    }
+  };
 
   const toggleHighlight = (option: Highlight) => {
     const exists = form.highlights.some((h) => h.icon === option.icon);
@@ -273,6 +312,9 @@ export function EventForm({ initialData, mode }: Props) {
       paypalQrImage: initialData.paypalQrImage || prev.paypalQrImage,
       paypalHostedButtonId:
         initialData.paypalHostedButtonId || prev.paypalHostedButtonId,
+      recap: initialData.recap
+        ? { ...DEFAULT_RECAP, ...initialData.recap }
+        : prev.recap,
     }));
     if (initialData.paypalQrImage) setQrPreview(initialData.paypalQrImage);
     if (initialData.tags) setTagsInput(initialData.tags.join(", "));
@@ -348,7 +390,12 @@ export function EventForm({ initialData, mode }: Props) {
 
   const handleSubmit = async (published: boolean) => {
     if (!validateForm(published)) return;
-    if (Object.values(galleryUploading).some(Boolean) || uploadingImage) {
+    if (
+      Object.values(galleryUploading).some(Boolean) ||
+      uploadingImage ||
+      recapUploading.hero ||
+      recapUploading.story
+    ) {
       alert("Please wait for uploads to finish before saving.");
       return;
     }
@@ -671,6 +718,174 @@ export function EventForm({ initialData, mode }: Props) {
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+
+          <div className="border border-slate-200 rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-widest text-slate-500">
+                  Event Recap Section
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Hero banner and story block shown at the top of the event
+                  page, linking to the dedicated gallery.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRecapField("enabled", !form.recap.enabled)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${form.recap.enabled ? "bg-green-600" : "bg-slate-300"}`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${form.recap.enabled ? "translate-x-6" : "translate-x-1"}`}
+                  />
+                </button>
+                <span className="text-xs font-medium text-slate-600">
+                  {form.recap.enabled ? "Visible" : "Hidden"}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">
+                  Recap Label
+                </label>
+                <input
+                  value={form.recap.badge}
+                  onChange={(e) => setRecapField("badge", e.target.value)}
+                  placeholder="Event Recap"
+                  className={inputCls()}
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">
+                  Tagline
+                </label>
+                <input
+                  value={form.recap.tagline}
+                  onChange={(e) => setRecapField("tagline", e.target.value)}
+                  placeholder="Every Step. Every Ability. One Community."
+                  className={inputCls()}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="block text-xs text-slate-500">
+                  Featured Hero Photo
+                </label>
+                {form.recap.heroImage && (
+                  <div className="relative w-full h-32 rounded-lg overflow-hidden border border-slate-200">
+                    <img
+                      src={form.recap.heroImage}
+                      alt={form.recap.heroImageAlt || "Recap hero preview"}
+                      className="object-cover w-full h-full"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setRecapField("heroImage", "")}
+                      className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleRecapImageUpload("hero", file);
+                  }}
+                  className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-green-50 file:text-green-700 file:font-medium hover:file:bg-green-100"
+                />
+                {recapUploading.hero && (
+                  <span className="text-xs text-slate-400 block">
+                    Uploading...
+                  </span>
+                )}
+                <input
+                  value={form.recap.heroImageAlt}
+                  onChange={(e) =>
+                    setRecapField("heroImageAlt", e.target.value)
+                  }
+                  placeholder="Hero photo alt text..."
+                  className={inputCls()}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs text-slate-500">
+                  Supporting Story Photo
+                </label>
+                {form.recap.storyImage && (
+                  <div className="relative w-full h-32 rounded-lg overflow-hidden border border-slate-200">
+                    <img
+                      src={form.recap.storyImage}
+                      alt={form.recap.storyImageAlt || "Recap story preview"}
+                      className="object-cover w-full h-full"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setRecapField("storyImage", "")}
+                      className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleRecapImageUpload("story", file);
+                  }}
+                  className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-green-50 file:text-green-700 file:font-medium hover:file:bg-green-100"
+                />
+                {recapUploading.story && (
+                  <span className="text-xs text-slate-400 block">
+                    Uploading...
+                  </span>
+                )}
+                <input
+                  value={form.recap.storyImageAlt}
+                  onChange={(e) =>
+                    setRecapField("storyImageAlt", e.target.value)
+                  }
+                  placeholder="Story photo alt text..."
+                  className={inputCls()}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">
+                Story Headline
+              </label>
+              <input
+                value={form.recap.storyTitle}
+                onChange={(e) => setRecapField("storyTitle", e.target.value)}
+                placeholder="More Than a Walk. A Movement for Inclusion."
+                className={inputCls()}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">
+                Story Summary
+              </label>
+              <textarea
+                rows={3}
+                value={form.recap.storyBody}
+                onChange={(e) => setRecapField("storyBody", e.target.value)}
+                placeholder="Our Walk & Run for Autism Awareness brought together families, community members and local exhibitors..."
+                className={inputCls() + " resize-none"}
+              />
             </div>
           </div>
 
@@ -1042,6 +1257,33 @@ export function EventForm({ initialData, mode }: Props) {
                         )}
                       </div>
                     )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <select
+                        value={item.category || ""}
+                        onChange={(e) =>
+                          updateGalleryItem(i, {
+                            category: e.target.value as GalleryCategory,
+                          })
+                        }
+                        className={inputCls()}
+                      >
+                        <option value="">Category (Auto / General)</option>
+                        {GALLERY_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        value={item.alt || ""}
+                        onChange={(e) =>
+                          updateGalleryItem(i, { alt: e.target.value })
+                        }
+                        placeholder="Descriptive alt text (SEO/Accessibility)"
+                        className={inputCls()}
+                      />
+                    </div>
 
                     <input
                       value={item.caption}

@@ -14,17 +14,19 @@ import {
 import { Corinthia } from "next/font/google";
 import DonateSidebar from "./DonateSidebar";
 import { Event } from "@/models/Event";
-import { EventGallery } from "@/components/admin/gallery/event-gallery";
-import EventPopUp from "@/components/EventPopUp";
 import { HeartIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import ParticipateButton from "./participate-button";
+import SafeImage from "@/components/SafeImage";
 import { connectDB } from "@/lib/mongoose";
+import { isPastEvent } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { resolveEventRecapMedia } from "@/lib/event-media";
 
-const corinthia = Corinthia({ weight: ["400", "700"] });
+export const dynamic = "force-dynamic";
+
+const corinthia = Corinthia({ weight: ["400", "700"], subsets: ["latin"] });
 
 function formatDate(iso: string) {
   if (!iso) return "";
@@ -125,6 +127,36 @@ export default async function EventDetailPage({
     ?.replace(/&nbsp;/g, " ")
     ?.replace(/\u00a0/g, " ");
 
+  const {
+    bannerImage: resolvedBanner,
+    heroImage: recapHeroImage,
+    heroImageAlt: recapHeroAlt,
+    storyImage: recapStoryImage,
+    storyImageAlt: recapStoryAlt,
+  } = resolveEventRecapMedia(event);
+
+  const fallbackBanner = resolvedBanner;
+  const past = isPastEvent(event?.eventDetails?.date);
+  const showRecap = event?.recap?.enabled !== false;
+  const recapBadge = event?.recap?.badge?.trim() || "Event Recap";
+  const recapTagline =
+    event?.recap?.tagline?.trim() ||
+    event?.subtitle?.trim() ||
+    "Every Step. Every Ability. One Community.";
+
+  const recapStoryTitle =
+    event?.recap?.storyTitle?.trim() ||
+    "More Than a Walk.\nA Movement for Inclusion.";
+  const recapStoryParagraphs = event?.recap?.storyBody?.trim()
+    ? event.recap.storyBody
+        .split(/\n+/)
+        .map((p: string) => p.trim())
+        .filter(Boolean)
+    : [
+        `Our ${event?.title} brought together families, community members and local exhibitors to celebrate inclusion and acceptance.`,
+        "Explore the real moments, family activities and community connections that made this event special.",
+      ];
+
   return (
     <main className="min-h-screen bg-white text-slate-900">
       {faqJsonLd && (
@@ -135,8 +167,9 @@ export default async function EventDetailPage({
       )}
 
       <div className="relative w-full min-h-[640px] bg-[#0f1f16] overflow-hidden">
-        <Image
-          src={event?.bannerImage || "/walk_run.jpg"}
+        <SafeImage
+          src={resolvedBanner}
+          fallbackSrc="/events/webp/prime-fitness-plus-walk-run-backdrop.webp"
           alt={event?.title}
           fill
           priority
@@ -154,8 +187,14 @@ export default async function EventDetailPage({
           </span>
         </div>
 
-        <div className="relative z-10 container mx-auto max-w-6xl px-6 pt-24 pb-10 grid lg:grid-cols-[1.4fr_0.6fr] gap-10 items-center">
+        <div className="relative z-10 container mx-auto max-w-6xl px-6 pt-28 pb-12 grid lg:grid-cols-[1.4fr_0.6fr] gap-10 items-center">
           <div>
+            {past && (
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#f0a500]/60 bg-[#f0a500]/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#f5c451]">
+                Past Event · Event Recap
+              </div>
+            )}
+
             <h1 className="text-4xl sm:text-6xl font-black uppercase text-white leading-[0.95] tracking-tighter">
               {event?.title
                 .split("/")
@@ -230,28 +269,54 @@ export default async function EventDetailPage({
             </div>
 
             <div className="mt-9 flex flex-wrap gap-4">
-              <a
-                href="#donate"
-                className="inline-flex items-center gap-2 bg-[#f0a500] text-[#0f1f16] px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-[#ffb81c] transition-colors"
-              >
-                Donate Now
-                <HeartIcon className="w-8 h-8 text-red-500" />
-              </a>
-              {event?.sponsorTiers?.length > 0 && (
-                <a
-                  href="#sponsors"
-                  className="inline-flex items-center gap-2 border-2 border-[#f0a500]/60 text-white px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-white/10 transition-colors"
-                >
-                  Become a Sponsor
-                </a>
-              )}
+              {past ? (
+                <>
+                  <Link
+                    href={`/events/${event.slug}/gallery`}
+                    className="inline-flex items-center gap-2 bg-[#f0a500] text-[#0f1f16] px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-[#ffb81c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1f16]"
+                  >
+                    View Event Gallery →
+                  </Link>
+                  <a
+                    href="#gallery"
+                    className="inline-flex items-center gap-2 border-2 border-[#f0a500]/60 text-white px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1f16]"
+                  >
+                    Explore Event Recap ↓
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href="#donate"
+                    className="inline-flex items-center gap-2 bg-[#f0a500] text-[#0f1f16] px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-[#ffb81c] transition-colors"
+                  >
+                    Donate Now
+                    <HeartIcon className="w-8 h-8 text-red-500" />
+                  </a>
+                  {event?.sponsorTiers?.length > 0 && (
+                    <a
+                      href="#sponsors"
+                      className="inline-flex items-center gap-2 border-2 border-[#f0a500]/60 text-white px-8 py-3.5 rounded-full font-black text-sm uppercase tracking-widest hover:bg-white/10 transition-colors"
+                    >
+                      Become a Sponsor
+                    </a>
+                  )}
 
-              <ParticipateButton
-                slug={event.slug}
-                eventId={event._id}
-                eventTitle={event.title}
-              />
+                  <ParticipateButton
+                    slug={event.slug}
+                    eventId={event._id.toString()}
+                    eventTitle={event.title}
+                  />
+                </>
+              )}
             </div>
+
+            {past && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-xs sm:text-sm text-slate-200">
+                This event has concluded. Thank you to everyone who walked,
+                volunteered, and supported our community.
+              </p>
+            )}
           </div>
 
           <div className="hidden lg:flex flex-col items-center gap-4">
@@ -328,9 +393,101 @@ export default async function EventDetailPage({
                 </div>
               </div>
             )}
-            <EventGallery gallery={event?.gallery} />
+            {showRecap && (
+              <div id="gallery" className="space-y-6 scroll-mt-24">
+                <div className="flex items-end justify-between gap-4">
+                  <div className="flex flex-col">
+                    <h2 className="text-xl font-black uppercase mb-2 tracking-tight">
+                      Gallery
+                    </h2>
+                    <div className="w-20 h-0.5 bg-[#f0a500]" />
+                  </div>
+                  <Link
+                    href={`/events/${event.slug}/gallery`}
+                    className="text-sm font-bold text-[#0f1f16] hover:text-[#195224] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] rounded px-1"
+                  >
+                    View Full Gallery →
+                  </Link>
+                </div>
 
-            {event?.faqs?.length > 0 && (
+                {/* Gallery Section 1: Event Recap Banner */}
+                <div className="rounded-xl bg-[#0f1f16] p-6 sm:p-8 grid md:grid-cols-12 gap-6 items-center shadow-sm">
+                  <div className="md:col-span-6 space-y-4">
+                    <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#f5c451]">
+                      {recapBadge}
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-black text-white leading-[1.1] tracking-tight">
+                      {event?.title}
+                    </h3>
+                    <p className="text-slate-200 text-sm leading-relaxed">
+                      {recapTagline}
+                    </p>
+                    <div className="pt-1">
+                      <Link
+                        href={`/events/${event.slug}/gallery`}
+                        className="inline-flex items-center gap-2 rounded-md bg-[#f0a500] hover:bg-[#ffb81c] text-[#0f1f16] px-5 py-2.5 text-xs sm:text-sm font-extrabold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1f16]"
+                      >
+                        View Event Gallery <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-6">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-white/15 bg-[#132a1d]">
+                      <SafeImage
+                        src={recapHeroImage}
+                        fallbackSrc={fallbackBanner}
+                        alt={recapHeroAlt}
+                        fill
+                        loading="lazy"
+                        sizes="(max-width: 768px) 100vw, 35vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gallery Section 2: Event Story Block */}
+                <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 grid md:grid-cols-12 gap-6 items-center shadow-sm">
+                  <div className="md:col-span-6 space-y-4">
+                    <h3 className="text-xl sm:text-2xl font-black text-[#0f1f16] leading-tight tracking-tight whitespace-pre-line">
+                      {recapStoryTitle}
+                    </h3>
+                    <div className="space-y-2.5 text-slate-600 text-sm leading-relaxed">
+                      {recapStoryParagraphs.map(
+                        (paragraph: string, idx: number) => (
+                          <p key={idx}>{paragraph}</p>
+                        ),
+                      )}
+                    </div>
+                    <div className="pt-1">
+                      <Link
+                        href={`/events/${event.slug}/gallery`}
+                        className="inline-flex items-center gap-2 rounded-md bg-[#f0a500] hover:bg-[#ffb81c] text-[#0f1f16] px-5 py-2.5 text-xs sm:text-sm font-extrabold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] focus-visible:ring-offset-2"
+                      >
+                        View More <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-6">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                      <SafeImage
+                        src={recapStoryImage}
+                        fallbackSrc={fallbackBanner}
+                        alt={recapStoryAlt}
+                        fill
+                        loading="lazy"
+                        sizes="(max-width: 768px) 100vw, 35vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {visibleFaqs?.length > 0 && (
               <div>
                 <div className="flex flex-col mb-6">
                   <h2 className="text-xl font-black uppercase tracking-tight mb-1">
@@ -339,10 +496,10 @@ export default async function EventDetailPage({
                   <span className="w-20 h-0.5 bg-[#f0a500] inline-block" />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  {event?.faqs.map(
-                    (f: { question: string; answer: string }) => (
+                  {visibleFaqs.map(
+                    (f: { question: string; answer: string }, idx: number) => (
                       <details
-                        key={f?.question}
+                        key={`${f?.question}-${idx}`}
                         className="group rounded-xl border border-slate-200 bg-white px-4 py-3 open:shadow-sm"
                       >
                         <summary className="flex items-center justify-between cursor-pointer list-none text-sm font-semibold text-slate-800">
@@ -364,7 +521,8 @@ export default async function EventDetailPage({
 
           <div id="donate" className="lg:col-span-1">
             <DonateSidebar
-              event={event}
+              event={JSON.parse(JSON.stringify(event))}
+              isPast={past}
               formattedDate={
                 event?.eventDetails?.date
                   ? formatDate(event.eventDetails.date)
@@ -379,7 +537,7 @@ export default async function EventDetailPage({
         <section id="sponsors" className="bg-[#0f1f16] py-16 px-6">
           <div className="container mx-auto max-w-6xl text-center">
             <h2 className="text-2xl sm:text-3xl font-black uppercase text-white">
-              Become a Sponsor
+              {past ? "Event Sponsors & Tiers" : "Become a Sponsor"}
             </h2>
             <p
               className={`text-[#f0a500] ${corinthia.className} text-4xl! font-semibold mt-2`}
@@ -387,8 +545,9 @@ export default async function EventDetailPage({
               Partner with Purpose.
             </p>
             <p className="text-white/60 text-sm mt-3 max-w-xl mx-auto">
-              Your sponsorship helps provide resources, raise awareness, and
-              build a more inclusive community.
+              {past
+                ? "This event has concluded. Thank you to our community partners — interested in sponsoring upcoming events?"
+                : "Your sponsorship helps provide resources, raise awareness, and build a more inclusive community."}
             </p>
 
             <div className="mt-10 grid sm:grid-cols-2 xl:grid-cols-4 gap-5 text-left">
@@ -426,7 +585,8 @@ export default async function EventDetailPage({
                     href="mailto:info@primefitnessplusllc.com"
                     className={`mt-6 bg-white group-hover:bg-[#f0a500] text-[#0f1f16] hover:bg-white/90 flex items-center justify-center gap-2 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-colors `}
                   >
-                    <IconMail className="w-3.5 h-3.5" /> Sponsor Now
+                    <IconMail className="w-3.5 h-3.5" />{" "}
+                    {past ? "Partner Next Event" : "Sponsor Now"}
                   </Link>
                   <Link
                     href="mailto:info@primefitnessplusllc.com"
@@ -441,7 +601,9 @@ export default async function EventDetailPage({
             <div className="mt-10 bg-white/95 rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-center gap-2 text-sm text-slate-700">
               <IconMail className="w-4 h-4 text-[#0f1f16]" />
               <span>
-                Interested in sponsoring? Contact us at{" "}
+                {past
+                  ? "Interested in sponsoring our upcoming events? Contact us at "
+                  : "Interested in sponsoring? Contact us at "}
                 <span className="font-semibold">
                   info@primefitnessplusllc.com
                 </span>
@@ -452,7 +614,6 @@ export default async function EventDetailPage({
           </div>
         </section>
       )}
-      <EventPopUp />
     </main>
   );
 }

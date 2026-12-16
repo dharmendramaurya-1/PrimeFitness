@@ -26,6 +26,7 @@ export default async function EditEventPage({
         title: clean.title,
         slug: clean.slug,
         subtitle: clean.subtitle,
+        recap: clean.recap,
         eventDetails: clean.eventDetails,
         gallery: clean.gallery,
         about: clean.about,

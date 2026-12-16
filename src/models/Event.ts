@@ -32,6 +32,11 @@ export interface IEventDetail {
 
 export type EventGalleryMediaType = "image" | "video";
 export type EventGalleryVideoSource = "upload" | "external";
+export type EventGalleryCategory =
+  | ""
+  | "Event Moments"
+  | "Community Booths"
+  | "Family Activities";
 
 export interface IEventGalleryItem {
   mediaType: EventGalleryMediaType;
@@ -42,6 +47,20 @@ export interface IEventGalleryItem {
   provider: string; // derived from externalUrl, cached for convenience
   thumbnail: string; // optional/auto thumbnail for external video cards
   caption: string;
+  alt: string;
+  category: EventGalleryCategory;
+}
+
+export interface IEventRecap {
+  enabled: boolean;
+  badge: string;
+  tagline: string;
+  heroImage: string;
+  heroImageAlt: string;
+  storyTitle: string;
+  storyBody: string;
+  storyImage: string;
+  storyImageAlt: string;
 }
 
 export interface IEvent {
@@ -51,6 +70,7 @@ export interface IEvent {
   title: string;
   slug: string;
   subtitle: string;
+  recap: IEventRecap;
   eventDetails: IEventDetail;
   about: string;
   highlights: IEventHighlight[];
@@ -75,6 +95,17 @@ const EventSchema = new Schema<IEvent>(
     title: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     subtitle: { type: String, default: "" },
+    recap: {
+      enabled: { type: Boolean, default: true },
+      badge: { type: String, default: "Event Recap" },
+      tagline: { type: String, default: "" },
+      heroImage: { type: String, default: "" },
+      heroImageAlt: { type: String, default: "" },
+      storyTitle: { type: String, default: "" },
+      storyBody: { type: String, default: "" },
+      storyImage: { type: String, default: "" },
+      storyImageAlt: { type: String, default: "" },
+    },
     eventDetails: {
       date: { type: String, default: "" },
       time: { type: String, default: "" },
@@ -124,6 +155,12 @@ const EventSchema = new Schema<IEvent>(
           provider: { type: String, default: "" },
           thumbnail: { type: String, default: "" },
           caption: { type: String, default: "" },
+          alt: { type: String, default: "" },
+          category: {
+            type: String,
+            enum: ["", "Event Moments", "Community Booths", "Family Activities"],
+            default: "",
+          },
         },
       ],
       default: [],

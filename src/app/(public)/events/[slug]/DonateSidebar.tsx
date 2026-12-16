@@ -15,17 +15,27 @@ import { useState } from "react";
 interface Props {
   event: any;
   formattedDate: string;
+  isPast?: boolean;
 }
 
-export default function DonateSidebar({ event, formattedDate }: Props) {
+export default function DonateSidebar({
+  event,
+  formattedDate,
+  isPast = false,
+}: Props) {
   const [tab, setTab] = useState("zelle");
 
   return (
     <div className="sticky top-8 rounded-2xl border border-[#f0a500]/40 overflow-hidden shadow-sm">
-      <div className="bg-[#0f1f16] px-5 py-5">
+      <div className="bg-[#0f1f16] px-5 py-5 flex items-center justify-center gap-2">
         <h3 className="text-white font-black text-center uppercase tracking-wide text-sm">
-          Event Details
+          {isPast ? "Past Event Summary" : "Event Details"}
         </h3>
+        {isPast && (
+          <span className="rounded-full bg-[#f0a500] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#0f1f16]">
+            Completed
+          </span>
+        )}
       </div>
       <div className="bg-white p-5 space-y-4 text-sm">
         {event?.eventDetails?.date && (
@@ -114,10 +124,16 @@ export default function DonateSidebar({ event, formattedDate }: Props) {
           </>
         ) : (
           <div>
-            <div className="border-t border-slate-100  text-center">
-              <p className="font-black uppercase text-sm mb-2">
-                Scan to Donate
+            <div className="border-t border-slate-100 pt-3 text-center">
+              <p className="font-black uppercase text-sm mb-1">
+                {isPast ? "Support Future Events" : "Scan to Donate"}
               </p>
+              {isPast && (
+                <p className="text-xs text-slate-500 mb-3">
+                  This event has concluded. Scan below to support upcoming
+                  community programs.
+                </p>
+              )}
               <div className="relative w-50 h-60 mx-auto rounded-xl overflow-hidden border border-slate-200">
                 <Image
                   src={"/zelle.jpg"}

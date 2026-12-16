@@ -69,5 +69,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...blogRoutes, ...eventRoutes];
+  const eventGalleryRoutes: MetadataRoute.Sitemap = events.map(
+    (event: any) => ({
+      url: `${baseUrl}/events/${event.slug}/gallery`,
+      lastModified: event.updatedAt || event.createdAt || new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }),
+  );
+
+  return [
+    ...staticRoutes,
+    ...blogRoutes,
+    ...eventRoutes,
+    ...eventGalleryRoutes,
+  ];
 }

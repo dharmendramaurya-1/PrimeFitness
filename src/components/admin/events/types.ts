@@ -41,6 +41,13 @@ export type EventDetail = {
 
 export type GalleryMediaType = "image" | "video";
 export type GalleryVideoSource = "upload" | "external";
+export const GALLERY_CATEGORIES = [
+  "Event Moments",
+  "Community Booths",
+  "Family Activities",
+] as const;
+export type GalleryCategory = "" | (typeof GALLERY_CATEGORIES)[number];
+
 export type GalleryItem = {
   mediaType: GalleryMediaType;
   videoSource: GalleryVideoSource;
@@ -49,6 +56,20 @@ export type GalleryItem = {
   provider: string;
   thumbnail: string;
   caption: string;
+  alt: string;
+  category: GalleryCategory;
+};
+
+export type EventRecap = {
+  enabled: boolean;
+  badge: string;
+  tagline: string;
+  heroImage: string;
+  heroImageAlt: string;
+  storyTitle: string;
+  storyBody: string;
+  storyImage: string;
+  storyImageAlt: string;
 };
 
 export function formatDisplayDate(iso: string) {
@@ -89,6 +110,7 @@ export type EventFormData = {
   title: string;
   slug: string;
   subtitle: string;
+  recap: EventRecap;
   eventDetails: EventDetail;
   about: string;
   highlights: Highlight[];
@@ -140,4 +162,18 @@ export const EMPTY_GALLERY_ITEM: GalleryItem = {
   provider: "",
   thumbnail: "",
   caption: "",
+  alt: "",
+  category: "",
+};
+
+export const DEFAULT_RECAP: EventRecap = {
+  enabled: true,
+  badge: "Event Recap",
+  tagline: "",
+  heroImage: "",
+  heroImageAlt: "",
+  storyTitle: "",
+  storyBody: "",
+  storyImage: "",
+  storyImageAlt: "",
 };
