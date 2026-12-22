@@ -62,7 +62,7 @@ const Footer = () => {
                 Navigation
               </h4>
               <ul className="space-y-4">
-                {["Home", "About", "Trainers", "Blogs", "Contact"].map(
+                {["Home", "About", "Trainers", "Blogs", "Events", "Contact"].map(
                   (item) => (
                     <li key={item}>
                       <Link
@@ -75,7 +75,9 @@ const Footer = () => {
                                 ? "/trainers"
                                 : item === "Blogs"
                                   ? "/blogs"
-                                  : "/"
+                                  : item === "Events"
+                                    ? "/events"
+                                    : "/"
                         }
                         className="text-slate-600 hover:text-green-600 transition-colors duration-300 font-bold text-sm uppercase tracking-wider block"
                       >

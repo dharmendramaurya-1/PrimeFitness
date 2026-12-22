@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import WebsiteEventGallery from "@/components/WebsiteEventGallery";
 import Footer from "@/components/Footer";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       <Navbar />
       {children}
+      <WebsiteEventGallery />
       <Footer />
     </>
   );
