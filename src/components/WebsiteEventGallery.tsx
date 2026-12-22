@@ -247,33 +247,23 @@ export default function WebsiteEventGallery() {
           </div>
         </div>
 
-        {/* Big Featured Rounded Hero Banner Card (Using DSC00072 1 WebP) */}
-        <div className="relative min-h-[260px] sm:min-h-[320px] md:min-h-[360px] overflow-hidden rounded-2xl bg-[#0f1f16] shadow-xl">
-          <div className="absolute inset-y-0 right-0 w-full md:w-[72%]">
-            <Image
-              src="/events/webp/family-celebration-at-photo-wall.webp"
-              alt="Family wearing finisher medals smiling in front of the Prime Fitness Plus 1 Mile Walk/Run banner"
-              fill
-              loading="lazy"
-              sizes="(max-width: 768px) 100vw, 830px"
-              className="object-cover object-[center_42%]"
-            />
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0f1f16] via-[#0f1f16]/85 to-[#0f1f16]/25 md:hidden"
+        {/* Big Featured Rounded Hero Banner Card (Full-Width Photo) */}
+        <div className="relative aspect-[4/3] sm:aspect-[16/10] md:aspect-[1.85/1] w-full overflow-hidden rounded-2xl shadow-xl">
+          <Image
+            src="/events/webp/family-celebration-hero.webp"
+            alt="Family wearing finisher medals smiling in front of the Prime Fitness Plus 1 Mile Walk/Run banner"
+            fill
+            loading="lazy"
+            sizes="(max-width: 1200px) 100vw, 1152px"
+            className="object-cover object-center"
           />
           <div
             aria-hidden="true"
-            className="hidden md:block absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #0f1f16 0%, #0f1f16 28%, rgba(15, 31, 22, 0.78) 40%, rgba(15, 31, 22, 0) 56%)",
-            }}
+            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
           />
 
-          <div className="relative z-10 flex min-h-[260px] sm:min-h-[320px] md:min-h-[360px] flex-col justify-center px-7 py-10 sm:px-12 max-w-lg space-y-6">
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-black italic tracking-tight text-white leading-[1.08] drop-shadow">
+          <div className="relative z-10 flex h-full flex-col justify-end px-6 py-7 sm:px-10 sm:py-9 max-w-md space-y-4">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black italic tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
               Together We
               <br />
               Run for{" "}
