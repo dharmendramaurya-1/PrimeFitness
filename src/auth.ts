@@ -23,9 +23,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }).lean();
 
         console.log("admin : ", admin);
-
         if (!admin) return null;
-
         const valid = await bcrypt.compare(
           credentials.password as string,
           admin.password,

@@ -172,7 +172,7 @@ export default function WebsiteEventGallery() {
     <section
       id="event-gallery"
       aria-label="Prime Fitness Events & Gallery"
-      className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-[#f3f8fc] via-white to-[#eef7f1] pt-14 pb-20 px-4 sm:px-6"
+      className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-[#f3f8fc] via-white to-[#eef7f1] pt-12 pb-12 sm:pb-14 px-4 sm:px-6"
     >
       {/* Subtle Decorative Puzzle Silhouettes */}
       <svg
@@ -297,11 +297,11 @@ export default function WebsiteEventGallery() {
         </div>
 
         {/* Compact Category Filter & Auto-Scroll Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Filter event gallery photos"
-            className="flex flex-wrap items-center gap-2"
+            className="mini-custom-scrollbar flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto whitespace-nowrap max-w-full pb-1 sm:pb-0"
           >
             {FILTER_TABS.map((tab, index) => {
               const isSelected = activeTab === tab;
@@ -319,7 +319,7 @@ export default function WebsiteEventGallery() {
                   type="button"
                   onClick={() => selectTab(tab)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] focus-visible:ring-offset-2 ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 sm:px-4 text-[11px] sm:text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] focus-visible:ring-offset-2 ${
                     isSelected
                       ? "bg-[#0f1f16] text-white"
                       : "bg-white/90 border border-slate-200 text-[#0f1f16] hover:bg-[#e9f2ec]"
@@ -331,7 +331,7 @@ export default function WebsiteEventGallery() {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center justify-end gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setManualPaused((prev) => !prev)}

@@ -7,7 +7,7 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="relative bg-white text-slate-900 pt-32 pb-10 overflow-hidden border-t border-slate-100">
+    <footer className="relative bg-white text-slate-900 pt-14 md:pt-16 pb-10 overflow-hidden border-t border-slate-100">
       {/* Artistic Background Elements */}
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-green-600/30 to-transparent"></div>
 
@@ -16,7 +16,7 @@ const Footer = () => {
       <div className="absolute top-1/2 -left-20 w-80 h-80 bg-green-50/50 rounded-full blur-3xl opacity-40 pointer-events-none"></div>
 
       {/* Decorative Geometric Accent */}
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 flex gap-2 opacity-15 pointer-events-none">
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 flex gap-2 opacity-15 pointer-events-none">
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
@@ -26,7 +26,7 @@ const Footer = () => {
       </div>
 
       <div className="container mx-auto px-6 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16 mb-12">
           {/* Brand Section */}
           <div className="space-y-8">
             <Link href="/" className="flex items-center gap-4 group">

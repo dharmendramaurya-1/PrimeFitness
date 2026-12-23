@@ -112,7 +112,7 @@ export default function GalleryClient({
       <div
         role="tablist"
         aria-label="Filter event gallery by category"
-        className="flex flex-wrap items-center justify-center gap-3"
+        className="mini-custom-scrollbar flex flex-nowrap items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto whitespace-nowrap max-w-full pb-1 sm:pb-0"
       >
         {FILTER_TABS.map((tab, index) => {
           const isSelected = activeTab === tab;
@@ -133,7 +133,7 @@ export default function GalleryClient({
                 setLightboxIndex(null);
               }}
               onKeyDown={(e) => handleTabKeyDown(e, index)}
-              className={`rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] focus-visible:ring-offset-2 ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1f16] focus-visible:ring-offset-2 ${
                 isSelected
                   ? "bg-[#0f1f16] text-white"
                   : "bg-[#e9f2ec] text-[#0f1f16] hover:bg-[#d7e8dd]"
